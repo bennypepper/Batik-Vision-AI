@@ -1,3 +1,8 @@
+<p align="center">
+  <img src="docs/screenshots/classifier.png" alt="Batik Vision AI Motif Classifier" width="49%" />
+  <img src="docs/screenshots/atlas-dark.png" alt="Batik Vision AI Cultural Atlas" width="49%" />
+</p>
+
 # Batik Vision AI: Two-Stage Indonesian Batik Motifs Recognition Engine
 
 Batik Vision AI is a computer vision platform designed to preserve, document, and classify 28 traditional Indonesian batik motifs. The system combines client-side adaptive fabric localization and aspect-preserving 3-tile multi-patch classification via an **INT8-quantized `DINOv2-ViT-S/14` (`22.47 MB`)** model, executed entirely inside a browser Web Worker using ONNX Runtime Web (WebGPU / WebGL / self-hosted WebAssembly).
@@ -59,7 +64,7 @@ In v2, input images underwent double normalization (`[0, 255]` → `[-1, 1]` twi
 `src/ml/augmentations.py` keeps raw high-resolution `uint8` RGB frames through Albumentations (cropping before resizing) and protects batik-specific semantics: horizontal flips are disabled for orientation-sensitive motifs (`Solo_Parang`, `Yogyakarta_Parang`, `Sulawesi_Selatan_Lontara`), hue jitter is bounded (`<= 5`) to protect dye-defined classes (`Sogan`, `Lasem`), and `CategoricalCrossentropy(label_smoothing=0.05)` is paired with capped Effective Number weights (`max <= 3.0`) + post-hoc Temperature Scaling (`src/ml/calibration.py`) and Out-Of-Distribution (OOD) rejection.
 
 ### 4. Resolution-Normalized Stage-1 Localization & Multi-Patch Voting
-Stage 1 (`web/src/lib/yolo-detector.ts`) normalizes images to `256px` and computes a `6×6` grid of Laplacian texture energy to locate both flat swatches and off-center garments. Stage 2 (`web/src/lib/classifier.ts`) extracts 3 aspect-preserving 1:1 square tiles from the ROI and merges predictions via inverse-entropy weighted voting — eliminating 16:9→224×224 geometric squashing.
+Stage 1 (`web/src/lib/yolo-detector.ts`) normalizes images to `256px` and computes a `6×6` grid of Laplacian texture energy to locate both flat swatches and off-center garments. Stage 2 (`web/src/lib/classifier.ts`) extracts 3 aspect-preserving 1:1 square tiles from the ROI and merges predictions via inverse-entropy weighted voting, eliminating 16:9→224×224 geometric squashing.
 
 ### 5. Dedicated Web Worker + Self-Hosted ONNX Runtime Web
 Inference runs off the main thread in `web/src/lib/inference.worker.ts` using `executionProviders: ["webgpu", "webgl", "wasm"]`, self-hosted `/ort/` WASM assets, explicit tensor disposal, Cache API persistence, download progress reporting, and zero silent fake fallbacks.

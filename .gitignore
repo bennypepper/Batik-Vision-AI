@@ -42,3 +42,4 @@ scratch/
 **/.next/
 web/out/
 web/.next/
+.vercel
